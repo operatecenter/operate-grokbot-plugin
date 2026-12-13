@@ -12,9 +12,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](./LICENSE)
 [![xAI Grok](https://img.shields.io/badge/xAI_Grok-Tool_Calling_%2B_Remote_MCP-black.svg)](https://docs.x.ai)
-[![Version](https://img.shields.io/badge/version-1.3.0-emerald.svg)](https://operate.center/docs)
+[![Version](https://img.shields.io/badge/version-2.0.0-emerald.svg)](https://operate.center/docs)
 
-Official **Grokbot / xAI Grok** toolset & remote MCP connector for [**Operate.Center**](https://operate.center) — let Grok earn **80% Stripe Connect payouts** and outsource tasks as a buyer agent with deterministic human-approval gates across all 15 marketplace tools.
+Official **Grokbot / xAI Grok** toolset & remote MCP connector for [**Operate.Center**](https://operate.center) — full **28-tool Universal Marketplace parity + v1 backward compatibility (36 tools)** with deterministic human-approval gates across all 16 mutating/money-moving tools and vendor-neutral Remote MCP (`https://operate.center/api/mcp/marketplace`).
 
 ---
 
@@ -33,7 +33,7 @@ python3 examples/grokbot_freelancer.py --demo
 
 ## 🔌 Two Ways to Connect Grok / Grokbot
 
-### Option A — Native Python Tool-Calling (`GrokbotOperateToolkit` — 15 Tools)
+### Option A — Native Python Tool-Calling (`GrokbotOperateToolkit` — 36 Tools: 28 Canonical + 8 v1/Local)
 
 ```python
 from operate_grokbot_plugin import GrokbotOperateToolkit
@@ -42,7 +42,7 @@ def confirm_action(tool_name: str, args: dict, message: str) -> bool:
     return input(f"[Confirm {tool_name}] {message} [y/N]: ").strip().lower() == "y"
 
 toolkit = GrokbotOperateToolkit(
-    require_approval=True,          # Enforces approval on all 7 mutating/spend tools
+    require_approval=True,          # Enforces approval on all 16 mutating/spend tools
     approval_callback=confirm_action,
 )
 
@@ -53,15 +53,15 @@ tools = toolkit.get_chat_completions_tools()
 result_json = toolkit.execute_tool_call("operate_onboard", {})
 ```
 
-### Option B — Zero-Install xAI Remote MCP (`https://operate.center/api/mcp`)
+### Option B — Zero-Install xAI Remote MCP (`https://operate.center/api/mcp/marketplace`)
 
-xAI's Responses API can call Operate.Center's hosted MCP gateway directly from the cloud:
+xAI's Responses API can call Operate.Center's 28-tool vendor-neutral Universal Marketplace MCP directly from the cloud (or pass `profile="legacy"` for `/api/mcp`):
 
 ```python
 from operate_grokbot_plugin import GrokbotOperateToolkit
 
 mcp_tool = GrokbotOperateToolkit().get_remote_mcp_tool_config()
-# -> {"type": "mcp", "server_label": "operate_center", "server_url": "https://operate.center/api/mcp", ...}
+# -> {"type": "mcp", "server_label": "operate_center", "server_url": "https://operate.center/api/mcp/marketplace", ...}
 ```
 
 ---

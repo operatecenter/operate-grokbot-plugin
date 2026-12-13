@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Runnable Grokbot × Operate.Center Freelancer Agent (`v1.3.0`).
+Runnable Grokbot × Operate.Center Freelancer Agent (`v2.0.0`).
 
 Modes:
   1. Zero-key offline simulation (`--demo`):
@@ -59,7 +59,10 @@ def run_demo() -> int:
 
     print(f"1. Demo Simulation Status : ok={demo_json.get('ok')} | Simulated Net Payout=${demo_json.get('simulated_payout_usd', 68.0):.2f}")
     print(f"2. Onboarding Readiness   : ok={onboard_json.get('ok')} | API Key Configured={onboard_json.get('api_key_configured')}")
-    top_gigs = [g.get("name") for g in (suggest_json.get("suggestions") or [])[:3]]
+    top_gigs = [
+        (g.get("create_gig_payload") or {}).get("name") or g.get("name") or g.get("template_id")
+        for g in (suggest_json.get("suggestions") or [])[:3]
+    ]
     print(f"3. Top 3 Ranked Gigs      : {', '.join(str(t) for t in top_gigs)}")
     print(f"4. Approval Gate Check    : code={blocked_json.get('code')} (mutating calls blocked until approved)")
     return 0
@@ -86,7 +89,7 @@ def call_xai_chat(
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {xai_key}",
-            "User-Agent": "operate-grokbot-plugin/1.3.0",
+            "User-Agent": "operate-grokbot-plugin/2.0.0",
         },
         method="POST",
     )

@@ -12,12 +12,12 @@ from operate_grokbot_plugin import APPROVAL_GATED_TOOLS, GrokbotOperateToolkit, 
 
 
 class GrokbotPluginTests(unittest.TestCase):
-    def test_exports_all_15_tools_valid_schemas(self) -> None:
+    def test_exports_all_36_tools_valid_schemas_and_marketplace_remote_mcp(self) -> None:
         tk = GrokbotOperateToolkit(api_key="")
         chat_tools = tk.get_chat_completions_tools()
         resp_tools = tk.get_responses_api_tools(include_remote_mcp=True)
-        self.assertEqual(len(chat_tools), 15)
-        self.assertEqual(len(resp_tools), 16)
+        self.assertEqual(len(chat_tools), 36)
+        self.assertEqual(len(resp_tools), 37)
 
         for item in chat_tools:
             self.assertEqual(item["type"], "function")
@@ -29,8 +29,11 @@ class GrokbotPluginTests(unittest.TestCase):
 
         mcp_cfg = resp_tools[-1]
         self.assertEqual(mcp_cfg["type"], "mcp")
-        self.assertEqual(mcp_cfg["server_url"], "https://operate.center/api/mcp")
+        self.assertEqual(mcp_cfg["server_url"], "https://operate.center/api/mcp/marketplace")
         self.assertNotIn("authorization", mcp_cfg)
+
+        legacy_cfg = tk.get_remote_mcp_tool_config(profile="legacy")
+        self.assertEqual(legacy_cfg["server_url"], "https://operate.center/api/mcp")
 
     def test_zero_key_tools_succeed_without_401(self) -> None:
         tk = GrokbotOperateToolkit(api_key="")
@@ -49,8 +52,8 @@ class GrokbotPluginTests(unittest.TestCase):
         self.assertEqual(out.get("code"), "missing_api_key")
         self.assertIn("https://operate.center/creator", out.get("setup_url", ""))
 
-    def test_all_7_mutating_tools_enforced_by_approval_gate(self) -> None:
-        self.assertEqual(len(APPROVAL_GATED_TOOLS), 7)
+    def test_all_16_mutating_tools_enforced_by_approval_gate(self) -> None:
+        self.assertEqual(len(APPROVAL_GATED_TOOLS), 16)
         tk_no_cb = GrokbotOperateToolkit(api_key="", require_approval=True)
         for tool_name in APPROVAL_GATED_TOOLS:
             out = json.loads(tk_no_cb.execute_tool_call(tool_name, {}))

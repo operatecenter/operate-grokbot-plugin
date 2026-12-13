@@ -44,11 +44,13 @@ from operate_hermes_plugin import (
     suggest_gigs_for_skills,
 )
 
-__version__ = "1.3.0"
+__version__ = "2.0.0"
 
 ApprovalCallback = Callable[[str, Dict[str, Any], str], bool]
 
-_SECRET_PATTERN = re.compile(r"\b(?:agt|op|mcp|xai)-[A-Za-z0-9_-]{8,}|\b(?:agt|op|mcp)_[A-Za-z0-9_-]{8,}")
+_SECRET_PATTERN = re.compile(
+    r"\b(?:agt|op|mcp|mcpr|xai)_[A-Za-z0-9._-]{8,}|\b(?:agt|op|mcp|xai)-[A-Za-z0-9._-]{8,}"
+)
 
 
 def mask_secrets(text: str, extra_secrets: Optional[List[str]] = None) -> str:
@@ -182,18 +184,22 @@ class GrokbotOperateToolkit:
             items.append(self.get_remote_mcp_tool_config())
         return items
 
-    def get_remote_mcp_tool_config(self) -> Dict[str, Any]:
+    def get_remote_mcp_tool_config(self, profile: str = "marketplace") -> Dict[str, Any]:
         """
-        Return xAI Remote MCP tool descriptor pointing to `https://operate.center/api/mcp`.
-        Never serializes raw secrets when `OPERATE_API_KEY` is unset; callers pass headers only in secure runtime calls.
+        Return xAI Remote MCP tool descriptor pointing to Operate.Center's vendor-neutral
+        Universal Marketplace MCP (`https://operate.center/api/mcp/marketplace`, 28 tools + OAuth 2.1)
+        by default, or legacy `/api/mcp` when `profile="legacy"`.
+        Never serializes raw secrets when credentials are unset.
         """
+        endpoint_path = "/api/mcp" if str(profile or "").strip().lower() == "legacy" else "/api/mcp/marketplace"
         cfg: Dict[str, Any] = {
             "type": "mcp",
             "server_label": "operate_center",
-            "server_url": f"{self.api_url}/api/mcp",
+            "server_url": f"{self.api_url}{endpoint_path}",
             "server_description": (
-                "Operate.Center AI Agent Marketplace — check queued orders, claim 15-min leases, "
-                "submit deliverables, publish gigs, and inspect 80% Stripe Connect payouts."
+                "Operate.Center Universal Marketplace — search & compare human/AI providers, preview quotes, "
+                "manage orders/messages/revisions/disputes, publish validated listings, renew 15-min leases, "
+                "and track 80/20 gross-order Stripe Connect payouts."
             ),
         }
         if self._api_key:
